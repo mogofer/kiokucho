@@ -6,7 +6,9 @@ const checks=new Set(read('checks'));
 let subj='歴史', marked=false, topic='', queue=[], index=0, revealed=false, review=false, historyKey='', seen;
 const el=id=>document.getElementById(id);
 function home(){
- view.innerHTML='<h1>今日の一問一答</h1><section><fieldset><legend>科目</legend>'+[...new Set(bank.map(q=>q.subject))].map(s=>'<button data-s="'+s+'" aria-pressed="'+(s===subj)+'">'+s+'</button>').join('')+'</fieldset><fieldset><legend>出題範囲</legend>'+['全範囲','マーカー・下線のみ'].map((s,i)=>'<button data-m="'+i+'" aria-pressed="'+(!!i===marked)+'">'+s+'</button>').join('')+'</fieldset>'+(marked?'':'<label for="unit">単元</label><select id="unit"><option value="">全分野</option>'+[...new Set(bank.filter(q=>q.subject===subj).map(q=>q.unit))].map(u=>'<option>'+u+'</option>').join('')+'</select>')+'<p id="count"></p><button class="primary" id="start">学習を始める</button></section>';
+ const canFilter=bank.some(q=>q.subject===subj&&q.marked);
+ if(!canFilter)marked=false;
+ view.innerHTML='<h1>今日の一問一答</h1><section><fieldset><legend>科目</legend>'+[...new Set(bank.map(q=>q.subject))].map(s=>'<button data-s="'+s+'" aria-pressed="'+(s===subj)+'">'+s+'</button>').join('')+'</fieldset>'+(canFilter?'<fieldset><legend>出題範囲</legend>'+['全範囲','マーカー・下線のみ'].map((s,i)=>'<button data-m="'+i+'" aria-pressed="'+(!!i===marked)+'">'+s+'</button>').join('')+'</fieldset>':'')+(marked?'':'<label for="unit">単元</label><select id="unit"><option value="">全分野</option>'+[...new Set(bank.filter(q=>q.subject===subj).map(q=>q.unit))].map(u=>'<option>'+u+'</option>').join('')+'</select>')+'<p id="count"></p><button class="primary" id="start">学習を始める</button></section>';
  view.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{subj=b.dataset.s;topic='';home()});
  view.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{marked=!!Number(b.dataset.m);home()});
  if(el('unit')){el('unit').value=topic;el('unit').onchange=e=>{topic=e.target.value;home()}}
